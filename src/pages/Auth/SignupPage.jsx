@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import Navbar from "../../components/Navbar";
 import { universityService } from "../../services/universityService";
+import Footer from "../../components/Footer";
 
 const SignupPage = () => {
     const [formData, setFormData] = useState({
@@ -78,8 +79,8 @@ const SignupPage = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-white via-emerald-50 to-green-50">
-            <div className="relative z-10 container mx-auto px-4 sm:px-6 py-8">
-                <Navbar />
+            <Navbar />
+            <main className="relative z-10 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-center min-h-[90vh] pt-20 pb-10">
                     <AuthCard title="Student Registration">
                         {error && (
@@ -208,7 +209,8 @@ const SignupPage = () => {
                         </p>
                     </AuthCard>
                 </div>
-            </div>
+            </main>
+            <Footer />
         </div>
     );
 };

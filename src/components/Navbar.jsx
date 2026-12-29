@@ -1,22 +1,21 @@
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import logo from "../assets/images/logo.png";
+import { Link, useNavigate } from "react-router-dom";
+import { BrandWordmark } from "./BrandLogo";
 import { useAuth } from "../contexts/AuthContext";
-import { LogOut, User, LayoutDashboard } from "lucide-react";
+import { LogOut, LayoutDashboard } from "lucide-react";
+
+const publicLinks = [
+    { label: "Home", to: "/" },
+    { label: "Docs", to: "/docs" },
+    { label: "Live Demo", to: "/#live-demo", featured: true },
+    { label: "Features", to: "/#features" },
+    { label: "Verify Degree", to: "/verifier-portal" },
+];
 
 const Navbar = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const location = useLocation();
     const navigate = useNavigate();
     const { user, isAuthenticated, logout } = useAuth();
-
-    const isVerifierPortal = location.pathname === '/verifier-portal';
-    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
-    const isSimplifiedNav = isVerifierPortal || isAuthPage;
-
-    const toggleMobileMenu = () => {
-        setIsMobileMenuOpen(!isMobileMenuOpen);
-    };
 
     const closeMobileMenu = () => {
         setIsMobileMenuOpen(false);
@@ -25,194 +24,157 @@ const Navbar = () => {
     const handleLogout = async () => {
         await logout();
         closeMobileMenu();
-        navigate('/');
+        navigate("/");
     };
 
     const getPortalLink = () => {
-        // Debugging logs
-        console.log("Navbar User:", user);
-        console.log("Navbar Roles:", user?.roles);
-
         if (!user || !user.roles) return "/login";
         const roles = user.roles;
 
-        // Check for specific roles
-        if (roles.includes('ROLE_HEC') || roles.includes('HEC')) return "/hec-portal";
-        if (roles.includes('ROLE_UNIVERSITY') || roles.includes('UNIVERSITY')) return "/university-portal";
-        if (roles.includes('ROLE_STUDENT') || roles.includes('STUDENT')) return "/student-portal";
+        if (roles.includes("ROLE_HEC") || roles.includes("HEC")) return "/hec-portal";
+        if (roles.includes("ROLE_UNIVERSITY") || roles.includes("UNIVERSITY")) return "/university-portal";
+        if (roles.includes("ROLE_STUDENT") || roles.includes("STUDENT")) return "/student-portal";
+        if (roles.includes("ROLE_VERIFIER") || roles.includes("VERIFIER")) return "/verifier-portal";
 
-        console.warn("No matching role found, defaulting to login.");
         return "/login";
     };
 
-
     return (
-        <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-md border border-emerald-100 rounded-none sm:rounded-2xl">
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
-                {/* Logo Section */}
-                <Link to="/" className="flex items-center gap-2 sm:gap-3" onClick={closeMobileMenu}>
-                    <img src={logo} alt="CareerKey logo" className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shadow-md" />
-                    <div>
-                        <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-700 to-green-600 bg-clip-text text-transparent leading-tight">CareerKey</h1>
-                        <p className="text-[10px] sm:text-[11px] text-gray-500 tracking-wide">Blockchain & AI • FYP</p>
-                    </div>
+        <header className="sticky top-0 z-50 w-full border-b border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95 dark:shadow-black/20">
+            <nav
+                aria-label="Main navigation"
+                className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4 lg:px-8"
+            >
+                <Link
+                    to="/"
+                    className="flex shrink-0 items-center"
+                    onClick={closeMobileMenu}
+                    aria-label="CareerKey home"
+                >
+                    <BrandWordmark variant="adaptive" className="h-10 w-32 sm:h-12 sm:w-40" />
                 </Link>
 
-                {/* Desktop Nav Links */}
-                <div className="hidden md:flex items-center gap-6">
-                    <Link to="/" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">
-                        Home
-                    </Link>
-
-                    {!isSimplifiedNav && (
-                        <>
-                            <a href="#features" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">
-                                Features
-                            </a>
-
-                            <a href="#how-it-works" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">
-                                How It Works
-                            </a>
-
-                            <Link to="/verifier-portal" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">
-                                Verify Degree
+                <div className="hidden min-w-0 items-center gap-3 lg:flex xl:gap-4">
+                    <div className="flex items-center gap-1 rounded-2xl border border-slate-200 bg-slate-50/80 p-1 dark:border-slate-700 dark:bg-slate-900/80">
+                        {publicLinks.map(({ label, to, featured }) => (
+                            <Link
+                                key={label}
+                                to={to}
+                                className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                                    featured
+                                        ? "bg-white text-emerald-700 shadow-sm hover:text-emerald-800 dark:bg-slate-800 dark:text-emerald-300 dark:hover:text-emerald-200"
+                                        : "text-slate-700 hover:bg-white hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-emerald-300"
+                                }`}
+                            >
+                                {label}
                             </Link>
-                        </>
-                    )}
+                        ))}
+                    </div>
 
                     {isAuthenticated ? (
-                        <div className="flex items-center gap-4">
+                        <div className="flex shrink-0 items-center gap-2">
                             <Link
                                 to={getPortalLink()}
-                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-sm font-bold border border-emerald-100 hover:bg-emerald-100 transition-all"
+                                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-bold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 dark:hover:bg-emerald-900/70"
                             >
-                                <LayoutDashboard className="w-4 h-4" />
+                                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                                 My Portal
                             </Link>
                             <button
                                 onClick={handleLogout}
-                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 text-red-600 text-sm font-bold border border-red-100 hover:bg-red-100 transition-all"
+                                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/70 dark:text-rose-200 dark:hover:bg-rose-900/70"
                             >
-                                <LogOut className="w-4 h-4" />
+                                <LogOut className="h-4 w-4" aria-hidden="true" />
                                 Logout
                             </button>
                         </div>
                     ) : (
                         <Link
                             to="/login"
-                            className="ml-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-sm font-bold shadow-md hover:shadow-lg hover:from-emerald-700 hover:to-green-700 transition-all duration-300 hover:scale-105 transform"
+                            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition-all hover:-translate-y-0.5 hover:from-emerald-700 hover:to-green-700 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                         >
                             LOGIN / PORTALS
                         </Link>
                     )}
                 </div>
 
-                {/* Mobile Menu Button */}
                 <button
-                    onClick={toggleMobileMenu}
-                    className="md:hidden p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition"
-                    aria-label="Toggle mobile menu"
+                    type="button"
+                    onClick={() => setIsMobileMenuOpen((open) => !open)}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                    aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                    aria-expanded={isMobileMenuOpen}
                 >
                     <svg
-                        className={`w-6 h-6 text-emerald-700 transition-transform duration-300 ${isMobileMenuOpen ? 'rotate-90' : ''}`}
+                        className={`h-5 w-5 transition-transform duration-300 ${isMobileMenuOpen ? "rotate-90" : ""}`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
+                        aria-hidden="true"
                     >
                         {isMobileMenuOpen ? (
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M6 18L18 6M6 6l12 12"
-                            />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         ) : (
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                         )}
                     </svg>
                 </button>
-            </div>
+            </nav>
 
-            {/* Mobile Menu */}
             <div
-                className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}
+                aria-hidden={!isMobileMenuOpen}
+                inert={!isMobileMenuOpen}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 lg:hidden ${isMobileMenuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
             >
-                <div className="px-4 pb-4 pt-2 space-y-3 bg-white/95 backdrop-blur-md border-t border-emerald-100">
-                    <Link
-                        to="/"
-                        className="block px-4 py-3 text-sm font-semibold text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                        onClick={closeMobileMenu}
-                    >
-                        🏠 Home
-                    </Link>
-
-                    {!isSimplifiedNav && (
-                        <>
-                            <a
-                                href="#features"
-                                className="block px-4 py-3 text-sm font-semibold text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                                onClick={closeMobileMenu}
-                            >
-                                ✨ Features
-                            </a>
-
-                            <a
-                                href="#how-it-works"
-                                className="block px-4 py-3 text-sm font-semibold text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                                onClick={closeMobileMenu}
-                            >
-                                🔄 How It Works
-                            </a>
-
+                <nav aria-label="Mobile navigation" className="mx-auto w-full max-w-7xl overflow-hidden border-t border-slate-200/80 px-4 sm:px-6 lg:px-8 dark:border-slate-800">
+                    <div className="space-y-1 py-3">
+                        {publicLinks.map(({ label, to, featured }) => (
                             <Link
-                                to="/verifier-portal"
-                                className="block px-4 py-3 text-sm font-semibold text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                key={label}
+                                to={to}
                                 onClick={closeMobileMenu}
+                                className={`block whitespace-nowrap rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                                    featured
+                                        ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200"
+                                        : "text-slate-700 hover:bg-slate-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-900 dark:hover:text-emerald-300"
+                                }`}
                             >
-                                🔍 Verify Degree
+                                {label}
                             </Link>
-                        </>
-                    )}
-
-                    {isAuthenticated ? (
-                        <>
+                        ))}
+                        {isAuthenticated ? (
+                            <>
+                                <Link
+                                    to={getPortalLink()}
+                                    onClick={closeMobileMenu}
+                                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-slate-900"
+                                >
+                                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                                    My Portal
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-200 dark:hover:bg-slate-900"
+                                >
+                                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
                             <Link
-                                to={getPortalLink()}
-                                className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                                to="/login"
                                 onClick={closeMobileMenu}
+                                className="mt-2 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:from-emerald-700 hover:to-green-700"
                             >
-                                <LayoutDashboard className="w-4 h-4" />
-                                My Portal
+                                LOGIN / PORTALS
                             </Link>
-                            <button
-                                onClick={handleLogout}
-                                className="flex items-center gap-3 w-full px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-colors text-left"
-                            >
-                                <LogOut className="w-4 h-4" />
-                                Logout
-                            </button>
-                        </>
-                    ) : (
-                        <Link
-                            to="/login"
-                            className="block px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-sm font-bold shadow-md text-center hover:from-emerald-700 hover:to-green-700 transition-all duration-300"
-                            onClick={closeMobileMenu}
-                        >
-                            🚀 LOGIN / PORTALS
-                        </Link>
-                    )}
-                </div>
+                        )}
+                    </div>
+                </nav>
             </div>
-        </nav>
+        </header>
     );
 };
 
 export default Navbar;
-
-
-

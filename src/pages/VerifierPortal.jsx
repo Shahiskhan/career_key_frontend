@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import HeroSection from "../components/VerifierPortal/HeroSection";
 import VerificationMethodCard from "../components/VerifierPortal/VerificationMethodCard";
@@ -9,8 +9,11 @@ import DocumentPreview from "../components/VerifierPortal/DocumentPreview";
 import Navbar from "../components/Navbar";
 import verifierService from "../services/verifierService";
 import { Loader2, Scan, FileSearch } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
+import Footer from "../components/Footer";
 
 const VerifierPortal = () => {
+    const { isDemoMode } = useAuth();
     const [searchParams] = useSearchParams();
     const [showQRModal, setShowQRModal] = useState(false);
     const [showIDModal, setShowIDModal] = useState(false);
@@ -18,19 +21,11 @@ const VerifierPortal = () => {
     const [verificationData, setVerificationData] = useState(null);
     const [loading, setLoading] = useState(false);
 
-    const handleNavigate = (section) => {
+    const handleNavigate = useCallback((section) => {
         document.getElementById(section)?.scrollIntoView({ behavior: "smooth" });
-    };
+    }, []);
 
-    // Handle incoming degreeRequestId from QR scan (Public Scan)
-    useEffect(() => {
-        const degreeRequestId = searchParams.get("degreeRequestId");
-        if (degreeRequestId) {
-            handleAutoVerify(degreeRequestId);
-        }
-    }, [searchParams]);
-
-    const handleAutoVerify = async (requestId) => {
+    const handleAutoVerify = useCallback(async (requestId) => {
         setLoading(true);
         try {
             const response = await verifierService.verifyDegreeRequestById(requestId);
@@ -48,7 +43,14 @@ const VerifierPortal = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [handleNavigate]);
+
+    useEffect(() => {
+        const degreeRequestId = searchParams.get("degreeRequestId");
+        if (degreeRequestId) {
+            handleAutoVerify(degreeRequestId);
+        }
+    }, [searchParams, handleAutoVerify]);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-white via-emerald-50 to-green-50">
@@ -59,8 +61,8 @@ const VerifierPortal = () => {
                 <div className="absolute -bottom-40 right-1/3 w-96 h-96 bg-emerald-100 rounded-full opacity-20 blur-3xl animate-pulse"></div>
             </div>
 
-            <div className="relative z-10 container mx-auto px-4 sm:px-6 py-8">
-                <Navbar onNavigate={handleNavigate} />
+            <Navbar onNavigate={handleNavigate} />
+            <main className="relative z-10 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
                 <div id="home">
                     <HeroSection onStartVerification={() => handleNavigate('verify')} />
@@ -74,7 +76,7 @@ const VerifierPortal = () => {
                     </div>
                 )}
 
-                <section id="verify" className="max-w-6xl mx-auto bg-white/80 backdrop-blur-md shadow-2xl rounded-3xl p-8 md:p-12 mb-16 border border-emerald-100">
+                <section id="verify" className="max-w-6xl mx-auto bg-white/80 backdrop-blur-md shadow-2xl rounded-3xl p-5 sm:p-8 md:p-12 mb-16 border border-emerald-100">
                     <div className="text-center mb-12">
                         <span className="text-emerald-600 font-semibold text-sm uppercase tracking-wider">Verification Hub</span>
                         <h3 className="text-4xl font-bold mt-3 mb-4 text-gray-900">Choose Verification Method</h3>
@@ -102,11 +104,26 @@ const VerifierPortal = () => {
                             iconColor="bg-green-100 text-green-600"
                         />
                     </div>
+                    {isDemoMode && (
+                        <div className="mx-auto mt-8 max-w-4xl rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+                            <div>
+                                <p className="text-sm font-bold text-slate-900">Sample degree verification</p>
+                                <p className="mt-1 text-xs text-slate-600">Digital Degree ID <span className="font-mono font-semibold text-slate-800">CK-DEMO-2023-026</span> · QR-linked sample record</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowIDModal(true)}
+                                className="mt-4 min-h-11 w-full rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 sm:mt-0 sm:w-auto"
+                            >
+                                Verify sample degree
+                            </button>
+                        </div>
+                    )}
                 </section>
 
                 <div id="result">
-                    <VerificationResult result={result} data={verificationData} />
-                    {verificationData?.ipfsHash && (
+                    <VerificationResult result={result} data={verificationData} isDemoMode={isDemoMode} />
+                    {verificationData?.ipfsHash && !isDemoMode && (
                         <DocumentPreview docUrl={`https://ipfs.io/ipfs/${verificationData.ipfsHash}`} />
                     )}
                 </div>
@@ -118,15 +135,10 @@ const VerifierPortal = () => {
                         onClose={() => setShowQRModal(false)}
                     />
                 )}
-                {showIDModal && <CheckById setDocUrl={setVerificationData} setResult={setResult} onClose={() => setShowIDModal(false)} />}
+                {showIDModal && <CheckById setDocUrl={setVerificationData} setResult={setResult} onClose={() => setShowIDModal(false)} initialId={isDemoMode ? "CK-DEMO-2023-026" : ""} />}
 
-                <footer className="mt-16 py-8 text-center border-t border-emerald-200">
-                    <p className="text-gray-600 text-sm">
-                        © {new Date().getFullYear()} <span className="font-semibold text-emerald-600">CareerKey</span> – All Rights Reserved.
-                    </p>
-                    <p className="text-xs text-gray-500 mt-2">Powered by Blockchain Technology</p>
-                </footer>
-            </div>
+            </main>
+            <Footer />
         </div>
     );
 };

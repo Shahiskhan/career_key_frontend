@@ -3,6 +3,7 @@ import StatCard from "./StatCard";
 import ChartsOverview from "./ChartsOverview";
 import { hecService } from "../../services/hecService";
 import { useAuth } from "../../contexts/AuthContext";
+import { getPortalStorageItem } from "../../data/demoData";
 
 const Dashboard = () => {
     const { user } = useAuth();
@@ -24,7 +25,7 @@ const Dashboard = () => {
                 const data = await hecService.getHecDashboard(user.id);
 
                 // Fallback to local storage for requests if backend only returns basic stats
-                const requests = JSON.parse(localStorage.getItem("attestationRequests") || "[]");
+                const requests = JSON.parse(getPortalStorageItem("attestationRequests") || "[]");
 
                 const pending = data.pendingRequests ?? requests.filter(r => r.status === "Pending HEC").length;
                 const verified = data.verifiedRequests ?? requests.filter(r => r.status === "Verified").length;

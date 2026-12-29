@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import authService from '../services/authService';
+import {
+    demoUserForRole,
+    findDemoAccount,
+    initializeDemoData,
+} from '../data/demoData';
 
 const AuthContext = createContext(null);
 
@@ -7,11 +12,10 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [isDemoMode, setIsDemoMode] = useState(false);
 
     const normalizeUser = (userData) => {
         if (!userData) return null;
-
-        console.log("Raw user data from backend:", userData);
 
         // Standardize roles
         const rawRoles = userData.role || userData.roles || userData.authorities || [];
@@ -34,12 +38,23 @@ export const AuthProvider = ({ children }) => {
             enabled: userData.enabled ?? userData.enable ?? true
         };
 
-        console.log("Normalized user:", normalized);
         return normalized;
     };
 
     useEffect(() => {
         const checkAuth = async () => {
+            if (sessionStorage.getItem('demoMode') === 'true') {
+                const demoRole = sessionStorage.getItem('demoRole');
+                if (demoRole) {
+                    initializeDemoData();
+                    setUser(demoUserForRole(demoRole));
+                    setIsAuthenticated(true);
+                    setIsDemoMode(true);
+                }
+                setIsLoading(false);
+                return;
+            }
+
             const token = sessionStorage.getItem('accessToken');
             if (token) {
                 try {
@@ -57,6 +72,14 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = async (credentials) => {
+        const demoAccount = findDemoAccount(credentials.email, credentials.password);
+        if (demoAccount) {
+            return enterDemoMode(demoAccount.roleCode);
+        }
+
+        sessionStorage.removeItem('demoMode');
+        sessionStorage.removeItem('demoRole');
+        setIsDemoMode(false);
         setIsLoading(true);
         try {
             const data = await authService.login(credentials);
@@ -80,12 +103,33 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    const enterDemoMode = (roleCode) => {
+        const demoUser = demoUserForRole(roleCode);
+        initializeDemoData();
+        sessionStorage.removeItem('accessToken');
+        sessionStorage.setItem('demoMode', 'true');
+        sessionStorage.setItem('demoRole', roleCode);
+        setUser(demoUser);
+        setIsAuthenticated(true);
+        setIsDemoMode(true);
+        return { user: demoUser };
+    };
+
+    const loginDemo = (roleCode) => enterDemoMode(roleCode);
+    const switchDemoRole = (roleCode) => {
+        if (!isDemoMode) return null;
+        return enterDemoMode(roleCode).user;
+    };
+
     const logout = async () => {
         try {
             await authService.logout();
         } finally {
             setUser(null);
             setIsAuthenticated(false);
+            setIsDemoMode(false);
+            sessionStorage.removeItem('demoMode');
+            sessionStorage.removeItem('demoRole');
         }
     };
 
@@ -96,7 +140,10 @@ export const AuthProvider = ({ children }) => {
         user,
         isAuthenticated,
         isLoading,
+        isDemoMode,
         login,
+        loginDemo,
+        switchDemoRole,
         logout,
         registerStudent,
         registerUniversity

@@ -12,6 +12,7 @@ import DegreeRequestsView from "../components/universityportal/DegreeRequestsVie
 
 const UniversityPortal = () => {
     const [activeTab, setActiveTab] = useState("dashboard");
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const renderContent = () => {
         switch (activeTab) {
@@ -28,17 +29,14 @@ const UniversityPortal = () => {
     };
 
     return (
-        <div className="flex h-screen overflow-hidden bg-gradient-to-br from-white via-emerald-50 to-green-50">
-            {/* Sidebar stays fixed on the left */}
-            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <div className="flex min-h-screen bg-slate-50">
+            {sidebarOpen && <button type="button" aria-label="Close menu overlay" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-50 bg-slate-950/40 lg:hidden" />}
+            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-            {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-screen">
-                {/* Header stays fixed at the top */}
-                <Header title={activeTab.replace("-", " ").toUpperCase()} universityName="University of Mianwali" />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <Header title={activeTab.replace("-", " ").toUpperCase()} universityName="University of Mianwali" onMenuClick={() => setSidebarOpen(true)} />
 
-                {/* Scrollable Content */}
-                <div className="flex-1 overflow-auto p-8 relative">
+                <div className="relative flex-1 p-4 sm:p-6 lg:p-8">
                     {renderContent()}
                 </div>
             </div>

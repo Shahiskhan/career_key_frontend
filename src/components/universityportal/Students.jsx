@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
+import { getPortalStorageItem, setPortalStorageItem } from "../../data/demoData";
 
 const Students = () => {
     const [students, setStudents] = useState([]);
 
     useEffect(() => {
-        const storedStudents = JSON.parse(localStorage.getItem("universityStudents") || "[]");
+        const storedStudents = JSON.parse(getPortalStorageItem("universityStudents") || "[]");
         if (storedStudents.length === 0) {
             const initialStudents = [
                 { rollNo: "BCS-F22-E02", name: "Muhammad Shahis", department: "CS", batch: "2022", status: "Active" },
@@ -12,7 +13,7 @@ const Students = () => {
                 { rollNo: "BCS-F22-E26", name: "Muhammad Saqib", department: "CS", batch: "2022", status: "Active" },
             ];
             setStudents(initialStudents);
-            localStorage.setItem("universityStudents", JSON.stringify(initialStudents));
+            setPortalStorageItem("universityStudents", JSON.stringify(initialStudents));
         } else {
             setStudents(storedStudents);
         }
@@ -34,7 +35,7 @@ const Students = () => {
             s.rollNo === editStudent.rollNo ? editStudent : s
         );
         setStudents(updatedStudents);
-        localStorage.setItem("universityStudents", JSON.stringify(updatedStudents));
+        setPortalStorageItem("universityStudents", JSON.stringify(updatedStudents));
         setEditStudent(null);
         alert("Student details updated successfully!");
     };

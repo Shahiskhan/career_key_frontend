@@ -1,10 +1,10 @@
 import React from "react";
-import logo from "../../assets/images/logo.png";
+import { BrandLogo } from "../BrandLogo";
 
 const VerifierNavbar = ({ onNavigate }) => (
     <nav className="flex items-center justify-between px-6 py-4 bg-white/90 backdrop-blur-lg shadow-sm sticky top-0 z-50 border-b border-gray-100">
         <div className="flex items-center gap-3">
-            <img src={logo} alt="CareerKey logo" className="w-11 h-11 rounded-xl object-cover shadow-md" />
+            <BrandLogo className="h-11 w-11 rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-slate-200" />
             <div>
                 <h1 className="text-lg font-bold text-slate-800 leading-tight">CareerKey</h1>
                 <p className="text-[10px] text-gray-500 tracking-wide uppercase">Verifier Portal</p>
