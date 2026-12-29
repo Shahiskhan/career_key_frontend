@@ -1,3 +1,20 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        @apply bg-slate-50 text-slate-800 antialiased;
+    }
+}
+
+@media (max-width: 640px) {
+    .overflow-x-auto {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+    }
+
+    .overflow-x-auto table {
+        min-width: 620px;
+    }
+}

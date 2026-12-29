@@ -2,8 +2,10 @@ import React, { useState, useEffect } from "react";
 import degreeRequestService from "../../services/degreeRequestService";
 import degreeImage from "../../assets/images/buy-college-degree-from-the-riphah-international-university.jpg";
 import { FiLoader, FiCheckCircle, FiClock, FiShield } from "react-icons/fi";
+import { useAuth } from "../../contexts/AuthContext";
 
 const RequestDetailsModal = ({ request, onClose, onApprove, onReject, onUpdate, onRefresh }) => {
+    const { isDemoMode } = useAuth();
     const [isStamping, setIsStamping] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [isQrStamping, setIsQrStamping] = useState(false);
@@ -260,9 +262,11 @@ const RequestDetailsModal = ({ request, onClose, onApprove, onReject, onUpdate, 
                                 </div>
                                 <div className="flex items-center gap-3 relative z-10 w-full sm:w-auto">
                                     <a
-                                        href={`${ipfsProvider}${ipfsHash}`}
+                                        href={isDemoMode ? undefined : `${ipfsProvider}${ipfsHash}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        aria-disabled={isDemoMode}
+                                        title={isDemoMode ? "Sample CID is not published to a live IPFS gateway" : undefined}
                                         className="flex-1 sm:flex-none bg-blue-600 text-white px-8 py-3 rounded-xl text-xs font-black hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2"
                                     >
                                         VIEW ON IPFS ↗
@@ -294,9 +298,11 @@ const RequestDetailsModal = ({ request, onClose, onApprove, onReject, onUpdate, 
                                                 </div>
                                             </div>
                                             <a
-                                                href={`https://sepolia.etherscan.io/tx/${request.blockchainTransaction.transactionHash}`}
+                                                href={isDemoMode ? undefined : `https://sepolia.etherscan.io/tx/${request.blockchainTransaction.transactionHash}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
+                                                aria-disabled={isDemoMode}
+                                                title={isDemoMode ? "Sample transaction hash only" : undefined}
                                                 className="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-lg text-[10px] font-black hover:bg-indigo-100 transition-all border border-indigo-100"
                                             >
                                                 EXPLORER ↗
@@ -343,9 +349,11 @@ const RequestDetailsModal = ({ request, onClose, onApprove, onReject, onUpdate, 
                                                     <span className="flex h-2 w-2 rounded-full bg-blue-500 animate-pulse"></span>
                                                 </div>
                                                 <a
-                                                    href={`${ipfsProvider}${ipfsHash}`}
+                                                    href={isDemoMode ? undefined : `${ipfsProvider}${ipfsHash}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
+                                                    aria-disabled={isDemoMode}
+                                                    title={isDemoMode ? "Sample CID is not published to a live IPFS gateway" : undefined}
                                                     className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white bg-blue-600 px-3 py-1.5 rounded-full hover:bg-blue-700 transition-all hover:-translate-y-0.5 shadow-md active:scale-95"
                                                 >
                                                     View on IPFS ↗
@@ -442,9 +450,11 @@ const RequestDetailsModal = ({ request, onClose, onApprove, onReject, onUpdate, 
                                         </span>
                                         {ipfsHash && (
                                             <a
-                                                href={`${ipfsProvider}${ipfsHash}`}
+                                                href={isDemoMode ? undefined : `${ipfsProvider}${ipfsHash}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
+                                                aria-disabled={isDemoMode}
+                                                title={isDemoMode ? "Sample CID is not published to a live IPFS gateway" : undefined}
                                                 className="text-blue-300 hover:text-blue-200 underline decoration-blue-500/50 underline-offset-4 flex items-center gap-1.5"
                                             >
                                                 <span className="text-emerald-500/50">IPFS:</span>
@@ -541,9 +551,11 @@ const RequestDetailsModal = ({ request, onClose, onApprove, onReject, onUpdate, 
                                     </div>
                                     <div className="flex items-end justify-start md:justify-end gap-3">
                                         <a
-                                            href={`https://sepolia.etherscan.io/tx/${request.blockchainTransaction.transactionHash}`}
+                                            href={isDemoMode ? undefined : `https://sepolia.etherscan.io/tx/${request.blockchainTransaction.transactionHash}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
+                                            aria-disabled={isDemoMode}
+                                            title={isDemoMode ? "Sample transaction hash only" : undefined}
                                             className="px-6 py-2.5 bg-indigo-600 text-white text-[10px] font-black rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 active:scale-95 flex items-center gap-2"
                                         >
                                             VERIFY ON ETHERSCAN ↗

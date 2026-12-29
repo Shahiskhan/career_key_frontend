@@ -1,11 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import logo from "../../assets/images/logo.png";
+import { BrandLogo } from "../BrandLogo";
 import { useAuth } from "../../contexts/AuthContext";
+import { Menu, X } from "lucide-react";
 
 const StudentNavbar = ({ activeSection, onNavigate }) => {
     const navigate = useNavigate();
     const { logout } = useAuth();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const navigateTo = (section) => {
+        onNavigate(section);
+        setMenuOpen(false);
+    };
 
     const handleLogout = async () => {
         await logout();
@@ -13,42 +20,51 @@ const StudentNavbar = ({ activeSection, onNavigate }) => {
     };
 
     return (
-        <nav className="flex items-center justify-between px-6 py-4 bg-white/90 backdrop-blur-md rounded-2xl shadow-md border border-emerald-100">
+        <nav className="relative flex items-center justify-between px-4 py-3 bg-white/90 backdrop-blur-md rounded-2xl shadow-md border border-emerald-100 sm:px-6 sm:py-4">
             <div className="flex items-center gap-3">
-                <img src={logo} alt="CareerKey logo" className="w-11 h-11 rounded-xl object-cover shadow-md" />
+                <BrandLogo className="h-11 w-11 rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-slate-200" />
                 <div>
                     <h1 className="text-xl font-bold bg-gradient-to-r from-emerald-700 to-green-600 bg-clip-text text-transparent leading-tight">CareerKey</h1>
                     <p className="text-[11px] text-gray-500 tracking-wide uppercase">Student Portal</p>
                 </div>
             </div>
-            <div className="hidden md:flex items-center gap-6">
+            <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-800 lg:hidden"
+                aria-label={menuOpen ? "Close student portal menu" : "Open student portal menu"}
+                aria-expanded={menuOpen}
+            >
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            <div className="hidden items-center gap-4 lg:flex">
                 <button
-                    onClick={() => onNavigate('dashboard')}
-                    className={`text-sm font-semibold transition-colors ${activeSection === 'dashboard' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
+                    onClick={() => navigateTo('dashboard')}
+                    className={`whitespace-nowrap text-sm font-semibold transition-colors ${activeSection === 'dashboard' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
                 >
                     Dashboard
                 </button>
                 <button
-                    onClick={() => onNavigate('degree-request')}
-                    className={`text-sm font-semibold transition-colors ${activeSection === 'degree-request' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
+                    onClick={() => navigateTo('degree-request')}
+                    className={`whitespace-nowrap text-sm font-semibold transition-colors ${activeSection === 'degree-request' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
                 >
                     Degree Request
                 </button>
                 <button
-                    onClick={() => onNavigate('jobs')}
-                    className={`text-sm font-semibold transition-colors ${activeSection === 'jobs' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
+                    onClick={() => navigateTo('jobs')}
+                    className={`whitespace-nowrap text-sm font-semibold transition-colors ${activeSection === 'jobs' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
                 >
                     Job Recommendations
                 </button>
                 <button
-                    onClick={() => onNavigate('documents')}
-                    className={`text-sm font-semibold transition-colors ${activeSection === 'documents' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
+                    onClick={() => navigateTo('documents')}
+                    className={`whitespace-nowrap text-sm font-semibold transition-colors ${activeSection === 'documents' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
                 >
                     My Documents
                 </button>
                 <button
-                    onClick={() => onNavigate('profile')}
-                    className={`text-sm font-semibold transition-colors ${activeSection === 'profile' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
+                    onClick={() => navigateTo('profile')}
+                    className={`whitespace-nowrap text-sm font-semibold transition-colors ${activeSection === 'profile' ? 'text-emerald-600' : 'text-gray-700 hover:text-emerald-600'}`}
                 >
                     Profile
                 </button>
@@ -59,6 +75,33 @@ const StudentNavbar = ({ activeSection, onNavigate }) => {
                     Logout
                 </button>
             </div>
+            {menuOpen && (
+                <div className="absolute left-0 right-0 top-full z-50 border-t border-slate-200 bg-white p-3 shadow-lg lg:hidden">
+                    {[
+                        ["dashboard", "Dashboard"],
+                        ["degree-request", "Degree Request"],
+                        ["jobs", "Job Recommendations"],
+                        ["documents", "My Documents"],
+                        ["profile", "Profile"],
+                    ].map(([section, label]) => (
+                        <button
+                            key={section}
+                            type="button"
+                            onClick={() => navigateTo(section)}
+                            className={`block w-full rounded-lg px-4 py-3 text-left text-sm font-semibold ${activeSection === section ? "bg-emerald-50 text-emerald-800" : "text-slate-700 hover:bg-slate-50"}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="mt-2 w-full rounded-lg px-4 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50"
+                    >
+                        Logout
+                    </button>
+                </div>
+            )}
         </nav>
     );
 };

@@ -1,179 +1,311 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar.jsx";
-import Footer from "../components/Footer.jsx";
-import FeatureCard from "../components/FeatureCard.jsx";
-import StepCard from "../components/StepCard.jsx";
-import TestimonialCard from "../components/TestimonialCard.jsx";
+import { Link, useNavigate } from "react-router-dom";
+import {
+    ArrowRight,
+    BadgeCheck,
+    Blocks,
+    BrainCircuit,
+    Building2,
+    CheckCircle2,
+    FileCheck2,
+    GraduationCap,
+    Landmark,
+    QrCode,
+    ScanLine,
+    ShieldCheck,
+} from "lucide-react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import DemoCredentials from "../components/auth/DemoCredentials";
+import { useAuth } from "../contexts/AuthContext";
 
+const workflowSteps = [
+    {
+        title: "Student submits",
+        description: "The student sends a degree request and its supporting document for review.",
+        icon: GraduationCap,
+    },
+    {
+        title: "University reviews",
+        description: "The institution verifies the record and forwards approved requests to HEC.",
+        icon: Building2,
+    },
+    {
+        title: "HEC attests",
+        description: "Attestation, IPFS storage, blockchain anchoring, and QR steps complete the record.",
+        icon: Landmark,
+    },
+    {
+        title: "Employer verifies",
+        description: "A verifier scans the QR or looks up the digital degree ID.",
+        icon: ScanLine,
+    },
+];
 
+const platformFeatures = [
+    {
+        title: "Institution-led approvals",
+        description: "Student, university, and HEC portals provide clear hand-offs and request status.",
+        icon: FileCheck2,
+    },
+    {
+        title: "Blockchain integrity",
+        description: "An attestation hash provides a durable reference for later credential checks.",
+        icon: Blocks,
+    },
+    {
+        title: "QR and ID verification",
+        description: "Recruiters can open a public lookup from a QR code or a digital degree ID.",
+        icon: QrCode,
+    },
+    {
+        title: "Career recommendations",
+        description: "Students can explore relevant career and job recommendations in their portal.",
+        icon: BrainCircuit,
+    },
+];
 
-const LandingPage = () => (
+const portalCards = [
+    {
+        name: "Student",
+        description: "Submit requests, follow progress, and access degree records.",
+        icon: GraduationCap,
+        to: "/login#live-demo",
+        action: "Explore student portal",
+    },
+    {
+        name: "University",
+        description: "Review student records and process attestation requests.",
+        icon: Building2,
+        to: "/login#live-demo",
+        action: "Explore university portal",
+    },
+    {
+        name: "HEC Admin",
+        description: "Review approvals and complete attestation workflow steps.",
+        icon: Landmark,
+        to: "/login#live-demo",
+        action: "Explore HEC portal",
+    },
+    {
+        name: "Verifier",
+        description: "Check a credential through the public QR or ID lookup.",
+        icon: ScanLine,
+        to: "/verifier-portal",
+        action: "Open verification",
+    },
+];
 
-    <div className="min-h-screen bg-gradient-to-br from-white via-emerald-50 to-green-50">
-        {/* Background shapes with green theme */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200 rounded-full opacity-20 blur-3xl animate-pulse"></div>
-            <div className="absolute top-1/2 -left-40 w-80 h-80 bg-green-200 rounded-full opacity-20 blur-3xl"></div>
-            <div className="absolute -bottom-40 right-1/3 w-96 h-96 bg-emerald-100 rounded-full opacity-20 blur-3xl animate-pulse"></div>
-        </div>
+const LandingPage = () => {
+    const { loginDemo } = useAuth();
+    const navigate = useNavigate();
 
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 pb-8">
+    const tryDemo = (account) => {
+        loginDemo(account.roleCode);
+        navigate(account.destination);
+    };
 
+    return (
+        <div className="min-h-screen bg-slate-50 text-slate-900">
             <Navbar />
 
-            {/* Hero Section - Enhanced */}
-            <div className="py-12 sm:py-16 md:py-24 text-center px-2">
-                <div className="mb-4 sm:mb-6 inline-block">
-                    <span className="px-3 py-1.5 sm:px-4 sm:py-2 bg-emerald-100 text-emerald-700 rounded-full text-xs sm:text-sm font-semibold">
-                        🚀 Powered by Blockchain Technology
-                    </span>
-                </div>
-                <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight px-4">
-                    Secure Your Academic<br className="hidden sm:block" />
-                    <span className="sm:hidden"> </span>Future with{" "}
-                    <span className="bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent">
-                        CareerKey
-                    </span>
-                </h1>
-                <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-600 mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed px-4">
-                    Revolutionizing degree verification through blockchain technology.
-                    <br className="hidden sm:block" />
-                    <span className="text-emerald-600 font-semibold">Secure, transparent, and instant</span> verification for students and employers.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 justify-center items-center px-4">
-                    <Link to="/login"
-                        className="w-full sm:w-auto group px-8 sm:px-10 py-4 sm:py-5 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-2xl font-bold hover:from-emerald-700 hover:to-green-700 transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 transform">
-                        <span className="flex items-center justify-center gap-2">
-                            Get Started
-                            <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                            </svg>
-                        </span>
-                    </Link>
-                    <Link to="/verifier-portal"
-                        className="w-full sm:w-auto group px-8 sm:px-10 py-4 sm:py-5 bg-white text-emerald-700 rounded-2xl font-bold hover:bg-emerald-50 transition-all duration-300 shadow-xl hover:shadow-2xl border-2 border-emerald-200 hover:border-emerald-300 hover:scale-105 transform">
-                        <span className="flex items-center justify-center gap-2">
-                            🔍 Verify a Degree
-                        </span>
-                    </Link>
-                </div>
-
-                {/* Stats Section */}
-                <div className="mt-12 sm:mt-16 md:mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 md:gap-8 max-w-4xl mx-auto px-4">
-                    <div className="bg-white/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl shadow-lg border border-emerald-100">
-                        <div className="text-3xl sm:text-4xl font-bold text-emerald-600">10K+</div>
-                        <div className="text-sm sm:text-base text-gray-600 mt-2">Verified Degrees</div>
+            <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+                <section className="grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+                    <div className="max-w-2xl">
+                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                            <ShieldCheck size={15} aria-hidden="true" />
+                            Degree attestation, made easier to verify
+                        </div>
+                        <h1 className="text-4xl font-bold leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem]">
+                            Academic credentials, <span className="text-emerald-700">verified with confidence.</span>
+                        </h1>
+                        <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                            CareerKey connects student submissions, university and HEC review, and employer verification in one clear workflow.
+                        </p>
+                        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                            <a
+                                href="#live-demo"
+                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                            >
+                                Explore Demo &amp; Portals <ArrowRight size={17} aria-hidden="true" />
+                            </a>
+                            <Link
+                                to="/verifier-portal"
+                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800"
+                            >
+                                <QrCode size={17} aria-hidden="true" />
+                                Verify a Degree
+                            </Link>
+                        </div>
+                        <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+                            <span className="inline-flex items-center gap-2">
+                                <CheckCircle2 size={16} className="text-emerald-700" aria-hidden="true" />
+                                Role-based review
+                            </span>
+                            <span className="inline-flex items-center gap-2">
+                                <CheckCircle2 size={16} className="text-emerald-700" aria-hidden="true" />
+                                Sample-only live demo
+                            </span>
+                        </div>
                     </div>
-                    <div className="bg-white/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl shadow-lg border border-emerald-100">
-                        <div className="text-3xl sm:text-4xl font-bold text-emerald-600">500+</div>
-                        <div className="text-sm sm:text-base text-gray-600 mt-2">Partner Institutions</div>
+
+                    <aside className="relative mx-auto w-full max-w-xl" aria-label="Sample credential preview">
+                        <div className="absolute -right-4 -top-4 h-28 w-28 rounded-3xl bg-emerald-100/70" aria-hidden="true" />
+                        <div className="absolute -bottom-4 -left-4 h-24 w-24 rounded-3xl bg-slate-200/70" aria-hidden="true" />
+                        <div className="relative rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5 sm:p-7">
+                            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                                        <GraduationCap size={23} aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <p className="text-sm font-semibold text-slate-900">Credential preview</p>
+                                        <p className="mt-0.5 text-xs text-slate-500">CareerKey verification record</p>
+                                    </div>
+                                </div>
+                                <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                                    Sample
+                                </span>
+                            </div>
+
+                            <div className="py-5">
+                                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Degree holder</p>
+                                <h2 className="mt-1 text-xl font-bold text-slate-950">Muhammad Saqib</h2>
+                                <p className="mt-1 text-sm text-slate-600">BS Software Engineering</p>
+                                <p className="mt-1 text-sm text-slate-500">University of Mianwali</p>
+                            </div>
+
+                            <div className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Digital degree ID</p>
+                                    <p className="mt-1 break-all font-mono text-sm font-semibold text-slate-800">CK-DEMO-2023-026</p>
+                                </div>
+                                <div className="inline-flex items-center gap-1.5 justify-self-start rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800 sm:justify-self-end">
+                                    <BadgeCheck size={15} aria-hidden="true" />
+                                    Demo verified
+                                </div>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                <span className="inline-flex items-center gap-1.5">
+                                    <Blocks size={14} className="text-emerald-700" aria-hidden="true" />
+                                    Blockchain reference
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className="inline-flex items-center gap-1.5">
+                                    <QrCode size={14} className="text-emerald-700" aria-hidden="true" />
+                                    QR lookup
+                                </span>
+                            </div>
+                        </div>
+                    </aside>
+                </section>
+
+                <section id="live-demo" className="scroll-mt-28 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-8">
+                    <DemoCredentials onTryDemo={tryDemo} />
+                </section>
+
+                <section id="how-it-works" className="scroll-mt-28 py-16 sm:py-20">
+                    <SectionHeading
+                        eyebrow="A clear path from request to verification"
+                        title="How CareerKey works"
+                        description="Each team handles its part of the attestation process, with a clear hand-off to the next reviewer."
+                    />
+                    <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+                        {workflowSteps.map(({ title, description, icon: Icon }, index) => (
+                            <article key={title} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                                <div className="flex items-center justify-between">
+                                    <IconBadge icon={Icon} />
+                                    <span className="font-mono text-xs font-semibold text-slate-400">0{index + 1}</span>
+                                </div>
+                                <h3 className="mt-5 text-base font-semibold text-slate-900">{title}</h3>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
+                            </article>
+                        ))}
                     </div>
-                    <div className="bg-white/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl shadow-lg border border-emerald-100">
-                        <div className="text-3xl sm:text-4xl font-bold text-emerald-600">99.9%</div>
-                        <div className="text-sm sm:text-base text-gray-600 mt-2">Accuracy Rate</div>
+                </section>
+
+                <section id="features" className="scroll-mt-28 border-t border-slate-200 py-16 sm:py-20">
+                    <SectionHeading
+                        eyebrow="Built around trust and clarity"
+                        title="A practical credential workflow"
+                        description="Purpose-built tools make it easier for institutions to review records and for employers to check them."
+                    />
+                    <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+                        {platformFeatures.map(({ title, description, icon: Icon }) => (
+                            <article key={title} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                                <IconBadge icon={Icon} />
+                                <h3 className="mt-5 text-base font-semibold text-slate-900">{title}</h3>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
+                            </article>
+                        ))}
                     </div>
-                </div>
-            </div>
 
-            {/* Features Section - Enhanced */}
-            <div id="features" className="py-12 sm:py-16 md:py-24 px-4">
-                <div className="text-center mb-10 sm:mb-12 md:mb-16">
-                    <span className="text-emerald-600 font-semibold text-xs sm:text-sm uppercase tracking-wider">Features</span>
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-3 sm:mb-4 px-4">Why Choose CareerKey?</h2>
-                    <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl mx-auto px-4">
-                        Experience the future of credential verification with our cutting-edge platform
-                    </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-                    <FeatureCard
-                        title="Blockchain Security"
-                        description="Your academic credentials are secured by cutting-edge blockchain technology, ensuring tamper-proof verification"
-                        icon="🔒"
-                    />
-                    <FeatureCard
-                        title="Instant Verification"
-                        description="Verify degrees in seconds, not days or weeks. Save time and reduce friction in the hiring process"
-                        icon="⚡"
-                    />
-                    <FeatureCard
-                        title="AI-Powered"
-                        description="Smart validation and fraud detection using artificial intelligence and machine learning algorithms"
-                        icon="🤖"
-                    />
-                </div>
-            </div>
+                    <div className="mt-14">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Explore by role</p>
+                                <h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">One platform, four portals</h3>
+                            </div>
+                            <p className="max-w-xl text-sm leading-relaxed text-slate-600">
+                                Use the sample accounts to explore portal screens. Demo activity stays separate from live records.
+                            </p>
+                        </div>
+                        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                            {portalCards.map(({ name, description, icon: Icon, to, action }) => (
+                                <article key={name} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                                    <IconBadge icon={Icon} />
+                                    <h4 className="mt-5 text-base font-semibold text-slate-900">{name}</h4>
+                                    <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-600">{description}</p>
+                                    <Link to={to} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-900">
+                                        {action} <ArrowRight size={15} aria-hidden="true" />
+                                    </Link>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
 
-            {/* How It Works Section - Enhanced */}
-            <div id="how-it-works" className="py-12 sm:py-16 md:py-24 bg-gradient-to-br from-emerald-50 to-white rounded-2xl sm:rounded-3xl px-4 sm:px-6 md:px-8">
-                <div className="text-center mb-10 sm:mb-12 md:mb-16">
-                    <span className="text-emerald-600 font-semibold text-xs sm:text-sm uppercase tracking-wider">Process</span>
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-3 sm:mb-4 px-4">How It Works</h2>
-                    <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl mx-auto px-4">
-                        Get started in three simple steps
-                    </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-                    <StepCard
-                        step="1"
-                        title="Register"
-                        description="Create your account with your academic institution details and complete the quick verification process"
-                    />
-                    <StepCard
-                        step="2"
-                        title="Upload"
-                        description="Submit your degree for blockchain verification. Our AI system validates it in real-time"
-                    />
-                    <StepCard
-                        step="3"
-                        title="Share"
-                        description="Share your verified credentials with employers instantly via a secure blockchain-verified link"
-                    />
-                </div>
-            </div>
-
-            {/* Testimonials - Enhanced */}
-            <div className="py-12 sm:py-16 md:py-24 px-4">
-                <div className="text-center mb-10 sm:mb-12 md:mb-16">
-                    <span className="text-emerald-600 font-semibold text-xs sm:text-sm uppercase tracking-wider">Testimonials</span>
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-3 mb-3 sm:mb-4 px-4">What People Say</h2>
-                    <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl mx-auto px-4">
-                        Join thousands of satisfied users who trust CareerKey
-                    </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
-                    <TestimonialCard
-                        name="Sarah Johnson"
-                        role="Recent Graduate"
-                        text="CareerKey made sharing my verified credentials with employers so much easier! I landed my dream job within weeks of graduation."
-                    />
-                    <TestimonialCard
-                        name="Michael Chen"
-                        role="HR Manager"
-                        text="This platform has streamlined our verification process significantly. We've reduced our hiring time by 60% and eliminated fraud completely."
-                    />
-                </div>
-            </div>
-
-            {/* CTA Section - New */}
-            <div className="py-12 sm:py-16 md:py-20 text-center px-4">
-                <div className="bg-gradient-to-r from-emerald-600 to-green-600 rounded-2xl sm:rounded-3xl p-8 sm:p-10 md:p-12 lg:p-16 shadow-2xl">
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 sm:mb-6">
-                        Ready to Get Started?
-                    </h2>
-                    <p className="text-base sm:text-lg md:text-xl text-emerald-50 mb-8 sm:mb-10 max-w-2xl mx-auto px-4">
-                        Join the future of credential verification today. Secure, fast, and reliable.
-                    </p>
-                    <Link to="/login"
-                        className="inline-block w-full sm:w-auto px-8 sm:px-10 md:px-12 py-4 sm:py-5 bg-white text-emerald-600 rounded-2xl font-bold hover:bg-emerald-50 transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 transform">
-                        Create Your Account Now
-                    </Link>
-                </div>
-            </div>
+                <section className="py-8 sm:py-12">
+                    <div className="mx-auto max-w-5xl rounded-2xl border border-slate-800 bg-slate-900 p-6 text-white shadow-lg shadow-slate-900/10 sm:p-10">
+                        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="max-w-2xl">
+                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">CareerKey FYP demonstration</p>
+                                <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Explore the demo. Plan your next step.</h2>
+                                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                                    Try the sample portals, then talk with the team about a workflow tailored to your institution.
+                                </p>
+                            </div>
+                            <div className="flex shrink-0 flex-col gap-3 sm:w-auto">
+                                <a href="#live-demo" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400">
+                                    Explore portals <ArrowRight size={16} aria-hidden="true" />
+                                </a>
+                                <Link to="/docs" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-600 px-5 py-3 text-sm font-semibold text-white transition hover:border-slate-400 hover:bg-white/5">
+                                    Read the platform guide
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
 
             <Footer />
         </div>
+    );
+};
+
+const SectionHeading = ({ eyebrow, title, description }) => (
+    <div className="max-w-2xl">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">{eyebrow}</p>
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h2>
+        <p className="mt-3 text-base leading-relaxed text-slate-600">{description}</p>
     </div>
+);
+
+const IconBadge = ({ icon }) => (
+    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+        {React.createElement(icon, { size: 21, "aria-hidden": true })}
+    </span>
 );
 
 export default LandingPage;

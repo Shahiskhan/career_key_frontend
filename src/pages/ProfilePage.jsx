@@ -1,24 +1,27 @@
 import React, { useState } from "react";
 import StudentNavbar from "../components/studentportal/StudentNavbar";
+import { getPortalStorageItem, setPortalStorageItem } from "../data/demoData";
+import { useAuth } from "../contexts/AuthContext";
 
 const ProfilePage = ({ onNavigate }) => {
     const [isEditing, setIsEditing] = useState(false);
+    const { user, isDemoMode } = useAuth();
 
     // Load initial data from localStorage or use defaults
-    const storedName = localStorage.getItem("studentName");
-    const storedEmail = localStorage.getItem("studentEmail");
-    const storedRollNo = localStorage.getItem("studentRollNo");
-    const storedCnic = localStorage.getItem("studentCnic");
-    const storedUniversity = localStorage.getItem("studentUniversity");
-    const storedDegree = localStorage.getItem("studentDegree");
+    const storedName = getPortalStorageItem("studentName");
+    const storedEmail = getPortalStorageItem("studentEmail");
+    const storedRollNo = getPortalStorageItem("studentRollNo");
+    const storedCnic = getPortalStorageItem("studentCnic");
+    const storedUniversity = getPortalStorageItem("studentUniversity");
+    const storedDegree = getPortalStorageItem("studentDegree");
 
     const [profile, setProfile] = useState({
-        name: storedName || "Muhammad Shahis",
-        email: storedEmail || "shahis@example.com",
-        rollNo: storedRollNo || "",
-        cnic: storedCnic || "",
-        university: storedUniversity || "",
-        degree: storedDegree || ""
+        name: storedName || user?.name || "Muhammad Shahis",
+        email: storedEmail || user?.email || "shahis@example.com",
+        rollNo: storedRollNo || (isDemoMode ? "UOM-CS-21-104" : ""),
+        cnic: storedCnic || (isDemoMode ? "35202-1234567-8" : ""),
+        university: storedUniversity || (isDemoMode ? "University of Mianwali" : ""),
+        degree: storedDegree || (isDemoMode ? "BS Computer Science" : "")
     });
 
     const [editData, setEditData] = useState({
@@ -130,12 +133,12 @@ const ProfilePage = ({ onNavigate }) => {
         });
 
         // Update localStorage as well to persist changes
-        localStorage.setItem("studentName", editData.name);
-        localStorage.setItem("studentEmail", editData.email);
-        localStorage.setItem("studentRollNo", editData.rollNo);
-        localStorage.setItem("studentCnic", editData.cnic);
-        localStorage.setItem("studentUniversity", editData.university);
-        localStorage.setItem("studentDegree", editData.degree);
+        setPortalStorageItem("studentName", editData.name);
+        setPortalStorageItem("studentEmail", editData.email);
+        setPortalStorageItem("studentRollNo", editData.rollNo);
+        setPortalStorageItem("studentCnic", editData.cnic);
+        setPortalStorageItem("studentUniversity", editData.university);
+        setPortalStorageItem("studentDegree", editData.degree);
 
         alert("Profile updated successfully!");
         setIsEditing(false);

@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Search, X, Loader2, UserCircle } from "lucide-react";
 import verifierService from "../../services/verifierService";
 
-const CheckById = ({ setDocUrl, setResult, onClose }) => {
-    const [studentId, setStudentId] = useState("");
+const CheckById = ({ setDocUrl, setResult, onClose, initialId = "" }) => {
+    const [studentId, setStudentId] = useState(initialId);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 

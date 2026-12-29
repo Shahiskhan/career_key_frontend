@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { demoApiAdapter } from './mockApi';
 
 const api = axios.create({
   baseURL: 'http://localhost:9090/api/v1', // Adjusted based on prompt "local host 9090/api/v1/auth"
@@ -6,6 +7,14 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+const liveAdapter = axios.getAdapter(api.defaults.adapter);
+api.defaults.adapter = (config) => {
+  if (sessionStorage.getItem('demoMode') === 'true') {
+    return demoApiAdapter(config);
+  }
+  return liveAdapter(config);
+};
 
 // Request Interceptor: Add Authorization header if token exists
 api.interceptors.request.use(

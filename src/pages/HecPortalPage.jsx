@@ -12,20 +12,18 @@ const admin = { name: "HEC Admin" };
 
 const HecPortalPage = () => {
     const [activeTab, setActiveTab] = useState("dashboard");
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="flex h-screen overflow-hidden bg-gradient-to-br from-white via-emerald-50 to-green-50">
-            {/* Sidebar stays fixed on the left */}
-            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <div className="flex min-h-screen bg-slate-50">
+            {sidebarOpen && <button type="button" aria-label="Close menu overlay" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-50 bg-slate-950/40 lg:hidden" />}
+            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-            {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-screen">
-                {/* Navbar stays fixed at the top */}
-                <Navbar admin={admin} />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <Navbar admin={admin} onMenuClick={() => setSidebarOpen(true)} />
 
-                {/* Scrollable Content */}
-                <div className="flex-1 overflow-auto flex flex-col relative">
-                    <main className="flex-1 p-8">
+                <div className="flex flex-1 flex-col">
+                    <main className="flex-1 p-4 sm:p-6 lg:p-8">
                         {activeTab === "dashboard" && <Dashboard />}
                         {activeTab === "pending" && <RequestStatus />}
                         {activeTab === "verified" && <VerifiedRequests />}

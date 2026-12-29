@@ -1,7 +1,7 @@
 import React from "react";
 import { CheckCircle, XCircle, FileText, User, School, Link, Hash, Activity } from "lucide-react";
 
-const VerificationResult = ({ result, data }) => {
+const VerificationResult = ({ result, data, isDemoMode = false }) => {
     if (!result) return null;
 
     if (result.success === false) {
@@ -79,16 +79,23 @@ const VerificationResult = ({ result, data }) => {
                                 </div>
                                 <InfoItem label="Transaction Hash" value={data.transactionHash} isMono isBreakAll />
                                 <InfoItem label="Block ID" value={data.blockNumber} />
+                                <InfoItem label="Network" value={data.networkName || "Sepolia Testnet"} />
                                 <div className="pt-4">
-                                    <a
-                                        href={`https://ipfs.io/ipfs/${data.ipfsHash}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600/10 text-emerald-700 text-sm font-bold rounded-xl hover:bg-emerald-600 hover:text-white transition group"
-                                    >
-                                        <Link className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                                        View Original Asset on IPFS
-                                    </a>
+                                    {isDemoMode ? (
+                                        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-xs font-medium text-amber-900">
+                                            Sample IPFS CID only — this demo file is not published to a live gateway.
+                                        </p>
+                                    ) : (
+                                        <a
+                                            href={`https://ipfs.io/ipfs/${data.ipfsHash}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600/10 text-emerald-700 text-sm font-bold rounded-xl hover:bg-emerald-600 hover:text-white transition group"
+                                        >
+                                            <Link className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                                            View Original Asset on IPFS
+                                        </a>
+                                    )}
                                 </div>
                             </div>
                         </div>

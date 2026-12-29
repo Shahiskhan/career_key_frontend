@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { universityService } from "../../services/universityService";
 import { useAuth } from "../../contexts/AuthContext";
+import { getPortalStorageItem } from "../../data/demoData";
 
 const StatCard = ({ icon, title, value, color, bgColor }) => (
     <div className={`${bgColor} p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition`}>
@@ -42,8 +43,8 @@ const Dashboard = () => {
                 // but the user wants me to use the ID in the request.
 
                 // Fetching actual requests to calculate stats if dashboard DTO is just profile
-                const students = JSON.parse(localStorage.getItem("universityStudents") || "[]");
-                const requests = JSON.parse(localStorage.getItem("attestationRequests") || "[]");
+                const students = JSON.parse(getPortalStorageItem("universityStudents") || "[]");
+                const requests = JSON.parse(getPortalStorageItem("attestationRequests") || "[]");
 
                 const pending = requests.filter(r => r.status === "Pending University").length;
                 const forwarded = requests.filter(r => r.status === "Pending HEC" || r.status === "Verified").length;

@@ -1,6 +1,7 @@
 import React from "react";
 import StudentNavbar from "../components/studentportal/StudentNavbar";
 import AttestationRequestForm from "../components/studentportal/AttestationRequestForm";
+import { getPortalStorageItem, setPortalStorageItem } from "../data/demoData";
 
 const AttestationPage = ({ onNavigate }) => {
     const handleAttestationSubmit = (data) => {
@@ -8,20 +9,20 @@ const AttestationPage = ({ onNavigate }) => {
         const newRequest = {
             id: Date.now(), // Simple unique ID
             ...data,
-            studentEmail: localStorage.getItem("studentEmail"), // Associate request with current user
+            studentEmail: getPortalStorageItem("studentEmail"),
             status: "Pending University",
             date: new Date().toISOString().split('T')[0],
             remarks: ""
         };
 
         // Get existing requests from localStorage
-        const existingRequests = JSON.parse(localStorage.getItem("attestationRequests") || "[]");
+        const existingRequests = JSON.parse(getPortalStorageItem("attestationRequests") || "[]");
 
         // Add new request
         const updatedRequests = [...existingRequests, newRequest];
 
         // Save back to localStorage
-        localStorage.setItem("attestationRequests", JSON.stringify(updatedRequests));
+        setPortalStorageItem("attestationRequests", JSON.stringify(updatedRequests));
 
         alert("Attestation request submitted successfully! It has been sent to the University Portal.");
         console.log("New Request Saved:", newRequest);

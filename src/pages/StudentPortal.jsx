@@ -11,6 +11,7 @@ import ProfilePage from "./ProfilePage";
 import DegreeRequestForm from "../components/studentportal/DegreeRequestForm";
 import { useAuth } from "../contexts/AuthContext";
 import { studentService } from "../services/studentService";
+import { getPortalStorageItem } from "../data/demoData";
 
 const StudentPortal = () => {
     const [activeSection, setActiveSection] = useState('dashboard');
@@ -29,7 +30,7 @@ const StudentPortal = () => {
                 const data = await studentService.getStudentDashboard(user.id);
 
                 // Fetch requests from localStorage for now to show real-time changes
-                const allRequests = JSON.parse(localStorage.getItem("attestationRequests") || "[]");
+                const allRequests = JSON.parse(getPortalStorageItem("attestationRequests") || "[]");
                 const currentEmail = user?.email;
 
                 // Filter requests for the current student only
@@ -54,7 +55,7 @@ const StudentPortal = () => {
                     status: req.status === "Verified" ? "Verified" :
                         req.status.includes("Rejected") ? "Rejected" : "Pending",
                     date: req.date,
-                    hash: req.txHash || null,
+                    hash: req.ipfsHash || req.txHash || null,
                     details: req
                 }));
                 setDocuments(docsList);

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
+import { getPortalStorageItem, setPortalStorageItem } from "../../data/demoData";
 
 const Attestations = () => {
     const [requests, setRequests] = useState([]);
 
     useEffect(() => {
-        const storedRequests = JSON.parse(localStorage.getItem("attestationRequests") || "[]");
+        const storedRequests = JSON.parse(getPortalStorageItem("attestationRequests") || "[]");
         if (storedRequests.length === 0) {
             // Initial mock data
             const mockRequests = [
@@ -12,7 +13,7 @@ const Attestations = () => {
                 { id: 2, rollNo: "BCS-F22-E08", name: "Nayyab Gull", status: "Pending HEC", feePaid: true, date: "2025-10-26", remarks: "Verified by Uni" },
             ];
             setRequests(mockRequests);
-            localStorage.setItem("attestationRequests", JSON.stringify(mockRequests));
+            setPortalStorageItem("attestationRequests", JSON.stringify(mockRequests));
         } else {
             // Sort requests by ID descending (newest first)
             const sortedRequests = [...storedRequests].sort((a, b) => b.id - a.id);
@@ -25,7 +26,7 @@ const Attestations = () => {
             req.id === id ? { ...req, status: newStatus, remarks: remarks } : req
         );
         setRequests(updatedRequests);
-        localStorage.setItem("attestationRequests", JSON.stringify(updatedRequests));
+        setPortalStorageItem("attestationRequests", JSON.stringify(updatedRequests));
     };
 
     const handleVerify = (id) => {
@@ -36,7 +37,7 @@ const Attestations = () => {
             // Add student to University Student List if not already there
             const request = requests.find(r => r.id === id);
             if (request) {
-                const existingStudents = JSON.parse(localStorage.getItem("universityStudents") || "[]");
+                const existingStudents = JSON.parse(getPortalStorageItem("universityStudents") || "[]");
                 const studentExists = existingStudents.some(s => s.rollNo === request.rollNo);
 
                 if (!studentExists) {
@@ -47,7 +48,7 @@ const Attestations = () => {
                         batch: "2022",    // Defaulting
                         status: "Active"
                     };
-                    localStorage.setItem("universityStudents", JSON.stringify([...existingStudents, newStudent]));
+                    setPortalStorageItem("universityStudents", JSON.stringify([...existingStudents, newStudent]));
                     console.log("Student added to University List:", newStudent);
                 }
             }

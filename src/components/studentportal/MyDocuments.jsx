@@ -4,7 +4,7 @@ const DocumentCard = ({ name, status, date, hash, onView }) => (
     <div className="p-6 bg-white rounded-2xl shadow-md border border-emerald-50 hover:shadow-lg transition hover:border-emerald-200">
         <div className="flex items-center justify-between mb-3">
             <h4 className="font-bold text-lg text-gray-800">{name}</h4>
-            <span className={`px - 3 py - 1 text - xs font - semibold rounded - full ${status === 'Verified' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'} `}>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status === "Verified" ? "bg-emerald-100 text-emerald-800" : status === "Rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900"}`}>
                 {status}
             </span>
         </div>
@@ -65,7 +65,7 @@ const MyDocuments = ({ documents }) => {
                                     <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
                                         <p className="text-sm text-emerald-800 font-bold mb-1">Status</p>
                                         <div className="flex items-center gap-2">
-                                            <span className={`w - 3 h - 3 rounded - full ${selectedDoc.status === 'Verified' ? 'bg-green-500' : 'bg-amber-500'} `}></span>
+                                            <span className={`h-3 w-3 rounded-full ${selectedDoc.status === "Verified" ? "bg-emerald-600" : selectedDoc.status === "Rejected" ? "bg-rose-600" : "bg-amber-500"}`}></span>
                                             <span className="font-semibold text-gray-900">{selectedDoc.status}</span>
                                         </div>
                                     </div>
@@ -87,6 +87,21 @@ const MyDocuments = ({ documents }) => {
                                                 <p className="text-gray-900">{selectedDoc.details.university}</p>
                                             </div>
                                         </>
+                                    )}
+
+                                    {selectedDoc.details?.qrCodeUrl && (
+                                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+                                            <p className="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">QR verification preview</p>
+                                            <p className="break-all font-mono text-xs text-slate-600">{selectedDoc.details.qrCodeUrl}</p>
+                                            <a
+                                                href={selectedDoc.details.qrCodeUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                                            >
+                                                Open verification preview
+                                            </a>
+                                        </div>
                                     )}
 
                                     {selectedDoc.hash && (
